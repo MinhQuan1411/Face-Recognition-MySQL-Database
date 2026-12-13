@@ -11,24 +11,49 @@ Phần **cơ sở dữ liệu (MySQL)** cho hệ thống nhận diện khuôn m�
 
 ## 👥 Sinh viên thực hiện
 
-| STT | Họ và tên |
-|:-:|---|
-| 1 | Lại Đỗ Minh Quân |
-| 2 | Nguyễn Vũ Thanh |
-| 3 | Hồ Ấn Triệu |
-| 4 | Nguyễn Thị Thủy Tiên |
+| STT | Họ và tên | GitHub |
+|:-:|---|---|
+| 1 | Lại Đỗ Minh Quân | [@MinhQuan1411](https://github.com/MinhQuan1411) |
+| 2 | Nguyễn Vũ Thanh | [@JustStarbon112](https://github.com/JustStarbon112) |
+| 3 | Hồ Ấn Triệu | [@HoAnTrieu](https://github.com/HoAnTrieu) |
+| 4 | Nguyễn Thị Thủy Tiên | [@ohgum998-max](https://github.com/ohgum998-max) |
 
 ## 1. Thiết kế CSDL
 
+```mermaid
+erDiagram
+    Operator ||--o{ OperatorImages : "có nhiều ảnh (v2)"
+    Operator |o--o{ FaceLog : "được nhận diện"
+    Operator {
+        INT op_id PK
+        VARCHAR name "NOT NULL"
+        DATE birth_date
+        VARCHAR hometown
+        VARCHAR job
+        VARCHAR address
+        VARCHAR image_path "v1"
+        INT score "v3"
+        INT plays "v3"
+    }
+    OperatorImages {
+        INT img_id PK
+        INT op_id FK "ON DELETE CASCADE"
+        VARCHAR image_path "NOT NULL"
+    }
+    FaceLog {
+        INT log_id PK
+        INT op_id FK "ON DELETE SET NULL"
+        DATETIME detected_time "NOT NULL"
+        FLOAT confidence
+    }
+    HistoricalFigures {
+        INT hf_id PK
+        VARCHAR name
+        VARCHAR image_path
+    }
 ```
- Operator (op_id PK, name, birth_date, hometown, job, address, [image_path] | [score, plays])
-    │ 1
-    ├──< OperatorImages (img_id PK, op_id FK → ON DELETE CASCADE, image_path)     ← từ phiên bản 2
-    │
-    └──< FaceLog (log_id PK, op_id FK → ON DELETE SET NULL, detected_time DATETIME NOT NULL, confidence FLOAT)
 
- HistoricalFigures (hf_id PK, name, image_path)                                    ← phiên bản 3, bảng độc lập
-```
+- `OperatorImages` có từ **phiên bản 2**; `HistoricalFigures` là bảng độc lập của **phiên bản 3** (cùng các cột `score`, `plays` của Operator).
 
 | Script | CSDL | Thay đổi so với bản trước |
 |---|---|---|
