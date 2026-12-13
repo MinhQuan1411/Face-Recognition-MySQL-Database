@@ -9,6 +9,15 @@ Phần **cơ sở dữ liệu (MySQL)** cho hệ thống nhận diện khuôn m�
 
 ---
 
+## 👥 Sinh viên thực hiện
+
+| STT | Họ và tên |
+|:-:|---|
+| 1 | Lại Đỗ Minh Quân |
+| 2 | Nguyễn Vũ Thanh |
+| 3 | Hồ Ấn Triệu |
+| 4 | Nguyễn Thị Thủy Tiên |
+
 ## 1. Thiết kế CSDL
 
 ```
@@ -72,6 +81,22 @@ SELECT o.op_id, o.name, i.image_path FROM Operator o JOIN OperatorImages i ON i.
 - Lấy URL ảnh nhân vật qua **Wikimedia API** (hoặc dùng dạng `Special:FilePath/<tên file>`), xoá dòng trùng, thêm `UNIQUE(name)`. Thêm bảng `GameResults(op_id, hf_id, similarity, played_at)`.
 - Thay `DROP DATABASE` bằng migration (Flyway/Alembic). Thêm index, `ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`.
 - Bảo vệ dữ liệu: tài khoản MySQL riêng với quyền tối thiểu, mã hoá trường nhạy cảm, có chính sách xoá dữ liệu khi người dùng yêu cầu.
+
+## 🔐 Lỗ hổng còn tồn tại & hướng khắc phục (dành cho người tải về sử dụng)
+
+> Đánh giá tĩnh mã nguồn ngày 13/12/2026. Dự án phục vụ **học tập**, chưa được kiểm thử bảo mật để dùng trong môi trường thật. Nếu tải về sử dụng, hãy đọc bảng dưới và khắc phục các mục 🔴 trước khi triển khai.
+
+| # | Lỗ hổng | Vị trí | Mức | Rủi ro | Cách khắc phục |
+|:-:|---|---|:-:|---|---|
+| 1 | Script xoá CSDL/bảng trước khi tạo | `sql/02_…`, `sql/03_…` (`DROP DATABASE IF EXISTS FACE_RECOGNITION1`), `sql/01_…` (`DROP TABLE`) | 🔴 Cao | Chạy nhầm trên máy đã có CSDL cùng tên sẽ **mất toàn bộ dữ liệu** cũ | Đọc kỹ script, sao lưu (`mysqldump`) trước khi chạy; đổi tên CSDL nếu trùng |
+| 2 | Lưu thông tin cá nhân không mã hoá, không phân quyền | bảng `Operator` (ngày sinh, quê quán, địa chỉ, ảnh) | 🟠 Trung bình | Ai có tài khoản MySQL là đọc được toàn bộ thông tin cá nhân và đường dẫn ảnh khuôn mặt | Tạo user MySQL riêng chỉ có quyền cần thiết (`GRANT SELECT, INSERT …`), không dùng `root`; mã hoá cột nhạy cảm; chỉ lưu dữ liệu cần thiết |
+| 3 | Ảnh khuôn mặt là dữ liệu sinh trắc học | `faces/` (`image_path`) | 🟠 Trung bình | Dùng ảnh người thật khi chưa được đồng ý là vi phạm quyền riêng tư | Chỉ dùng ảnh có sự đồng ý; không commit ảnh lên Git (repo đã chặn sẵn) |
+| 4 | Đường dẫn ảnh Wikimedia trong dữ liệu mẫu bị sai | `sql/03_100NhanVatLichSu.sql` | 🟡 Thấp | Tải ảnh thất bại hoặc tải nhầm ảnh khác | Kiểm tra lại URL trước khi tải; ưu tiên lưu ảnh cục bộ có kiểm soát |
+
+### ✅ Checklist trước khi chạy
+
+- [ ] Sao lưu MySQL trước khi chạy các script có `DROP`.
+- [ ] Dùng user MySQL riêng, không dùng `root` mật khẩu rỗng.
 
 ---
 *Bài tập Cơ sở dữ liệu / Nhận diện khuôn mặt · MySQL 8.*
